@@ -2,6 +2,8 @@
 
 Boilerplate backend mandiri untuk POS Android Tahap 1. Backend adalah modular monolith dengan TypeScript, Hono dan Drizzle ORM di atas PostgreSQL 17. Aplikasi Flutter tetap di repositori terpisah; kontraknya tersedia sebagai OpenAPI JSON di `/doc` dan Scalar API Reference di `/reference`.
 
+Lihat [workspace POS](../README.md) untuk PRD, ADR, dan roadmap; [API-CONTRACT](API-CONTRACT.md), [DATABASE](DATABASE.md), serta [RUNBOOK](RUNBOOK.md) untuk workflow backend.
+
 ## Jalankan lokal
 
 Butuh Node.js 24, pnpm 12.8.1, dan Docker Compose (atau PostgreSQL 17 lokal).
