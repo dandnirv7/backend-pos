@@ -10,7 +10,7 @@ import { loadEnv } from '../../config/env.js';
 import { createDb } from '../../db/client.js';
 import {
   auditLogs, categories, changeLog, devices, idempotencyKeys, orderItems, orders, outlets,
-  outboxEvents, pinAttempts, products, syncMutations, users,
+  outboxEvents, payments, pinAttempts, products, syncMutations, tables, users,
 } from '../../db/schema.js';
 import { hashDeviceToken } from '../auth/auth.service.js';
 import { writeOrderEvent } from '../realtime/realtime.repository.js';
@@ -126,6 +126,59 @@ it.skipIf(!databaseUrl)('deduplicates concurrent push, dispatches only committed
       await tx.delete(pinAttempts).where(eq(pinAttempts.outletId, outletId));
       await tx.delete(products).where(eq(products.outletId, outletId));
       await tx.delete(categories).where(eq(categories.outletId, outletId));
+      await tx.delete(users).where(eq(users.outletId, outletId));
+      await tx.delete(devices).where(eq(devices.outletId, outletId));
+      await tx.delete(outlets).where(eq(outlets.id, outletId));
+    });
+    await sql.end();
+  }
+}, 15_000);
+
+it.skipIf(!databaseUrl)('serves tables, payments and daily sales through the same HTTP contracts', async () => {
+  const env = loadEnv({ DATABASE_URL: databaseUrl, STAFF_JWT_SECRET: randomBytes(32).toString('hex') });
+  const { db, sql } = createDb(env.DATABASE_URL);
+  const [outletId, deviceId, supervisorId, orderId, paymentId, tableId] = Array.from({ length: 6 }, () => v7());
+  const token = randomBytes(32).toString('hex');
+  const pin = randomInt(10_000, 100_000).toString();
+  const businessDate = '2026-12-21';
+  const app = createApp({ db, env, realtime: createRealtime() });
+  const auth = { authorization: `Bearer ${token}` };
+  try {
+    const pinHash = await hash(pin);
+    await db.transaction(async (tx) => {
+      await tx.insert(outlets).values({ id: outletId, name: 'Test outlet' });
+      await tx.insert(devices).values({ id: deviceId, outletId, code: 'A', role: 'POS_HUB', tokenHash: hashDeviceToken(token) });
+      await tx.insert(users).values({ id: supervisorId, outletId, role: 'SUPERVISOR', name: 'Supervisor', pinHash });
+      await tx.insert(tables).values([{ id: tableId, outletId, name: 'Meja 01' }, { id: v7(), outletId, name: 'Inactive', active: false }]);
+      await tx.insert(orders).values({
+        id: orderId, outletId, deviceId, orderNumber: 'A-261221-0001', businessDate, type: 'DINE_IN',
+        status: 'COMPLETED', paymentStatus: 'PAID', version: 1, serviceOnTakeaway: false,
+        grandTotal: 28_875n, serviceCharge: 1_250n, pb1Amount: 2_625n, serviceRateBp: 500, pb1RateBp: 1_000,
+      });
+      await tx.insert(payments).values({ id: paymentId, orderId, state: 'SETTLED', method: 'CASH',
+        amount: 28_875n, roundingAmount: -75n });
+    });
+    const login = await app.request('/v1/auth/login', { method: 'POST',
+      headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ userId: supervisorId, pin }) });
+    expect(login.status).toBe(200);
+    const { data } = await login.json() as { data: { token: string } };
+    const staff = { ...auth, 'x-staff-token': data.token };
+    const cases = [
+      ['/v1/tables', auth, [{ id: tableId, name: 'Meja 01' }]],
+      [`/v1/payments/orders/${orderId}`, staff, [{ id: paymentId, state: 'SETTLED', method: 'CASH', amount: '28875', roundingAmount: '-75' }]],
+      [`/v1/reports/daily-sales?businessDate=${businessDate}`, staff, { count: '1', grandTotal: '28875', serviceCharge: '1250', pb1Amount: '2625' }],
+    ] as const;
+    for (const [path, headers, expected] of cases) {
+      const response = await app.request(path, { headers });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ success: true, data: expected });
+    }
+  } finally {
+    await db.transaction(async (tx) => {
+      await tx.delete(payments).where(eq(payments.orderId, orderId));
+      await tx.delete(orders).where(eq(orders.id, orderId));
+      await tx.delete(tables).where(eq(tables.outletId, outletId));
+      await tx.delete(pinAttempts).where(eq(pinAttempts.outletId, outletId));
       await tx.delete(users).where(eq(users.outletId, outletId));
       await tx.delete(devices).where(eq(devices.outletId, outletId));
       await tx.delete(outlets).where(eq(outlets.id, outletId));

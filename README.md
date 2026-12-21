@@ -33,7 +33,7 @@ Buat nilai berbeda untuk secret JWT dan token perangkat (contoh pembuat nilai: `
 | `src/lib/pricing.ts`, `fixtures/pricing/` | Perhitungan tagihan tunggal dan fixture lintas Flutter/TS |
 | `src/modules/` | `auth`, `catalog`, `orders`, `payments`, `tables`, `sync`, `reports`, `realtime` |
 
-Buat domain di `src/modules/<nama>/`. Letakkan DTO Zod di `*.schemas.ts`; definisikan endpoint dengan `createRoute` di `*.routes.ts`. Route meneruskan input tervalidasi ke service, service mengatur transaksi/aturan bisnis, dan repository menjalankan query. Operasi read sederhana tidak membutuhkan service passthrough. Daftarkan router di `src/app.ts`, uji kontrak di `/doc`, dan letakkan tes di dekat modul.
+Buat domain di `src/modules/<nama>/`. Letakkan DTO Zod di `*.schemas.ts`; definisikan endpoint dengan `createRoute` di `*.routes.ts`. Route meneruskan input tervalidasi ke service, service mengatur transaksi/aturan bisnis, dan repository menjalankan query. Untuk pembacaan sederhana, service dapat langsung meneruskan hasil repository. Daftarkan router di `src/app.ts`, uji kontrak di `/doc`, dan letakkan tes di dekat modul.
 
 Untuk kontribusi yang dibantu AI, gunakan aturan repo di `AGENTS.md` (dirujuk juga oleh `CLAUDE.md`). Jika tim memasang Everything Claude Code, gunakan `planner` untuk desain lintas modul, `tdd-guide` untuk kasus pricing/sync, dan `code-reviewer` sebelum merge. Plugin, hook, dan MCP eksternal bukan dependensi proyek.
 

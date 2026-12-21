@@ -9,12 +9,15 @@ import { catalogService } from './modules/catalog/catalog.service.js';
 import { ordersRoutes } from './modules/orders/orders.routes.js';
 import { ordersService } from './modules/orders/orders.service.js';
 import { paymentRoutes } from './modules/payments/payments.routes.js';
+import { paymentService } from './modules/payments/payments.service.js';
 import { realtimeRoutes } from './modules/realtime/realtime.routes.js';
 import type { Realtime } from './modules/realtime/realtime.service.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
+import { reportService } from './modules/reports/reports.service.js';
 import { syncRoutes } from './modules/sync/sync.routes.js';
 import { syncService } from './modules/sync/sync.service.js';
 import { tableRoutes } from './modules/tables/tables.routes.js';
+import { tableService } from './modules/tables/tables.service.js';
 import { errorBody, handleError, router } from './shared/http.js';
 
 export function createApp({ db, env, realtime }: { db: Db; env: Env; realtime: Realtime }) {
@@ -32,10 +35,10 @@ export function createApp({ db, env, realtime }: { db: Db; env: Env; realtime: R
   app.route('/v1/auth', authRoutes(auth));
   app.route('/v1/catalog', catalogRoutes(auth, catalogService(db)));
   app.route('/v1/orders', ordersRoutes(auth, orders));
-  app.route('/v1/payments', paymentRoutes(auth, db));
-  app.route('/v1/tables', tableRoutes(auth, db));
+  app.route('/v1/payments', paymentRoutes(auth, paymentService(db)));
+  app.route('/v1/tables', tableRoutes(auth, tableService(db)));
   app.route('/v1/sync', syncRoutes(auth, syncService(db, orders)));
-  app.route('/v1/reports', reportRoutes(auth, db));
+  app.route('/v1/reports', reportRoutes(auth, reportService(db)));
   app.route('/v1/realtime', realtimeRoutes(auth, realtime));
   app.get('/health', (c) => c.json({ status: 'ok' }));
   app.doc('/doc', { openapi: '3.0.3', info: { title: env.APP_NAME, version: '0.1.0' } });
