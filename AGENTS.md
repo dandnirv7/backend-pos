@@ -2,6 +2,8 @@
 
 Dalam workspace, ikuti [aturan agent lintas repo](../AGENTS.md), termasuk handoff ke Flutter setelah [ekspor kontrak](API-CONTRACT.md).
 
+Claim dan perbarui pekerjaan di [TASKLIST.md workspace](../TASKLIST.md), bukan di daftar tugas lokal.
+
 - Pertahankan modular monolith dan PostgreSQL saja. Jangan tambah Redis, broker, SDK Flutter, atau abstraksi lintas modul tanpa kebutuhan konkret.
 - Modul ada di `src/modules/<domain>`: `*.routes.ts` untuk kontrak dan adapter HTTP, `*.schemas.ts` untuk Zod/OpenAPI, `*.service.ts` untuk aturan bisnis, `*.repository.ts` untuk query. Route memanggil service, bukan repository langsung.
 - Turunkan DTO CRUD dari skema Drizzle dengan `drizzle-zod`. Jangan langsung mengekspos row yang memiliki hash, token, atau kolom internal. Perubahan DTO harus terlihat di `/doc`.
