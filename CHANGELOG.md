@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Overlay dokumentasi repo untuk agent, engineering dan operasi; spesifikasi serta Kanban induk tetap di workspace.
 - Ekspor dan pemeriksaan drift OpenAPI yang deterministik.
 - Dokumentasi backend untuk kontrak, database dan operasi.
 

@@ -1,5 +1,7 @@
 # POS Backend
 
+Lihat [arsitektur lokal](ARCHITECTURE.md) dan [peta konteks agent](docs/agents/CONTEXT-MAP.md). Dokumen lintas repo seperti PRD, TASKLIST dan Decision Log dimiliki workspace; tautannya bekerja saat checkout berdampingan, bukan pada halaman GitHub repo ini.
+
 Boilerplate backend mandiri untuk POS Android Tahap 1. Backend adalah modular monolith dengan TypeScript, Hono dan Drizzle ORM di atas PostgreSQL 17. Aplikasi Flutter tetap di repositori terpisah; kontraknya tersedia sebagai OpenAPI JSON di `/doc` dan Scalar API Reference di `/reference`.
 
 Lihat [workspace POS](../README.md) untuk PRD, ADR, dan roadmap; [API-CONTRACT](API-CONTRACT.md), [DATABASE](DATABASE.md), serta [RUNBOOK](RUNBOOK.md) untuk workflow backend.
