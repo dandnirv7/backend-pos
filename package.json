@@ -1,0 +1,40 @@
+{
+  "name": "pos-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx src/db/migrate.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "node --env-file-if-exists=.env --import tsx src/db/seed.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "1.19.9",
+    "@hono/zod-openapi": "1.2.0",
+    "@scalar/hono-api-reference": "0.12.34",
+    "@node-rs/argon2": "2.0.2",
+    "drizzle-orm": "0.45.4",
+    "drizzle-zod": "0.8.3",
+    "hono": "4.12.27",
+    "postgres": "3.4.8",
+    "uuid": "13.0.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.10.13",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  }
+}

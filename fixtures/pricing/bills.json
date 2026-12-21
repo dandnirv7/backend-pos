@@ -1,0 +1,26 @@
+[
+  {
+    "name": "item and bill discounts, service before PB1, then cash rounds remaining due",
+    "input": {
+      "items": [
+        { "basePrice": "20000", "variantDelta": "3000", "modifierDeltas": ["2000"], "quantity": 2, "discount": { "type": "PERCENT", "value": "1000" } },
+        { "basePrice": "30000", "quantity": 1, "voided": true }
+      ],
+      "billDiscount": { "type": "AMOUNT", "value": "5000" },
+      "type": "DINE_IN",
+      "serviceRateBp": 500, "pb1RateBp": 1000,
+      "method": "CASH", "paidTotal": "50", "cashRoundingUnit": "100", "tendered": "50000"
+    },
+    "expected": { "subtotal": "50000", "discountTotal": "10000", "serviceCharge": "2000", "pb1Amount": "4200", "grandTotal": "46200", "due": "46150", "roundingAmount": "-50", "payable": "46100", "change": "3900" }
+  },
+  {
+    "name": "takeaway skips service and EDC does not round; half-up tax",
+    "input": { "items": [{ "basePrice": "105", "quantity": 1 }], "type": "TAKEAWAY", "serviceRateBp": 500, "pb1RateBp": 1000, "method": "EDC", "cashRoundingUnit": "100" },
+    "expected": { "subtotal": "105", "discountTotal": "0", "serviceCharge": "0", "pb1Amount": "11", "grandTotal": "116", "due": "116", "roundingAmount": "0", "payable": "116", "change": null }
+  },
+  {
+    "name": "amount discount cannot make bill negative",
+    "input": { "items": [{ "basePrice": "90", "quantity": 1 }], "billDiscount": { "type": "AMOUNT", "value": "100" }, "type": "DINE_IN", "serviceRateBp": 500, "pb1RateBp": 1000, "method": "QRIS_STATIC", "cashRoundingUnit": "100" },
+    "expected": { "subtotal": "90", "discountTotal": "90", "serviceCharge": "0", "pb1Amount": "0", "grandTotal": "0", "due": "0", "roundingAmount": "0", "payable": "0", "change": null }
+  }
+]

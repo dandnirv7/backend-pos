@@ -1,0 +1,6 @@
+{
+  "files": { "includes": ["**", "!dist", "!src/db/migrations"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": { "rules": { "preset": "recommended" } }
+}
